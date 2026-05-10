@@ -1,0 +1,15 @@
+h2 {
+  margin-bottom: 15px;
+}
+
+div {
+  border: 1px solid #ddd;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+
+a {
+  color: blue;
+  text-decoration: underline;
+}

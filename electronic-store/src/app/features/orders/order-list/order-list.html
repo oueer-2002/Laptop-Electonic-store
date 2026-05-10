@@ -1,0 +1,13 @@
+<h2>My Orders</h2>
+
+<div *ngFor="let order of orders">
+  <p>Order #{{ order.id }}</p>
+  <p>Total: {{ order.totalAmount }}</p>
+  <p>Status: {{ order.status }}</p>
+
+  <a [routerLink]="['/orders', order.id]">
+    View Details
+  </a>
+
+  <hr>
+</div>

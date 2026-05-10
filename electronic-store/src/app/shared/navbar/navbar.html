@@ -1,0 +1,44 @@
+<nav class="navbar">
+
+  <div class="logo">
+    E-Store
+  </div>
+
+  <div class="nav-links">
+
+    <a routerLink="/">
+      Home
+    </a>
+
+    <a
+      *ngIf="!isLoggedIn"
+      routerLink="/register">
+
+      Register
+    </a>
+
+    <a routerLink="/contact">
+      Contact Us
+    </a>
+
+    <a
+      *ngIf="!isLoggedIn"
+      routerLink="/login">
+
+      Login
+    </a>
+
+    <a routerLink="/cart">
+  Cart ({{ cartService.cartCount }})
+</a>
+
+    <button
+      *ngIf="isLoggedIn"
+      (click)="logout()">
+
+      Logout
+    </button>
+
+  </div>
+
+</nav>

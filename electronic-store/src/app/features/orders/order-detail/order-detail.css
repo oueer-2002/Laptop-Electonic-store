@@ -1,0 +1,10 @@
+h2 {
+  margin-bottom: 15px;
+}
+
+div {
+  border: 1px solid #ccc;
+  padding: 15px;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+}

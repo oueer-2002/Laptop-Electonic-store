@@ -1,0 +1,109 @@
+<div class="register-page">
+
+  <div class="register-left">
+
+    <h1>Create Account</h1>
+
+    <p>
+      Join E-Store and start shopping
+    </p>
+
+  </div>
+
+  <div class="register-right">
+
+    <div class="register-card">
+
+      <h2>Register</h2>
+
+      <form (ngSubmit)="register()">
+
+        <!-- FIRST NAME -->
+
+        <div class="input-group">
+
+          <label>First Name</label>
+
+          <input
+            type="text"
+            [(ngModel)]="firstName"
+            name="firstName"
+            placeholder="Enter first name"
+          >
+
+          <small *ngIf="submitted && !firstName">
+            First name is required
+          </small>
+
+        </div>
+
+        <!-- LAST NAME -->
+
+        <div class="input-group">
+
+          <label>Last Name</label>
+
+          <input
+            type="text"
+            [(ngModel)]="lastName"
+            name="lastName"
+            placeholder="Enter last name"
+          >
+
+          <small *ngIf="submitted && !lastName">
+            Last name is required
+          </small>
+
+        </div>
+
+        <!-- EMAIL -->
+
+        <div class="input-group">
+
+          <label>Email</label>
+
+          <input
+            type="email"
+            [(ngModel)]="email"
+            name="email"
+            placeholder="Enter email"
+          >
+
+          <small *ngIf="submitted && !email">
+            Email is required
+          </small>
+
+        </div>
+
+        <!-- PASSWORD -->
+
+        <div class="input-group">
+
+          <label>Password</label>
+
+          <input
+            type="password"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Enter password"
+          >
+
+          <small *ngIf="submitted && !password">
+            Password is required
+          </small>
+
+        </div>
+
+        <!-- BUTTON -->
+
+        <button type="submit">
+          Register
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

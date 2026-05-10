@@ -1,0 +1,76 @@
+<div class="login-page">
+
+  <div class="login-left">
+
+    <h1>Welcome Back</h1>
+
+    <p>
+      Login to continue shopping with E-Store
+    </p>
+
+  </div>
+
+  <div class="login-right">
+
+    <div class="login-card">
+
+      <h2>Login</h2>
+
+      <form (ngSubmit)="login()">
+
+        <!-- EMAIL -->
+
+        <div class="input-group">
+
+          <label>Email</label>
+
+          <input
+            type="email"
+            [(ngModel)]="email"
+            name="email"
+            placeholder="Enter your email"
+          >
+
+          <small
+            *ngIf="submitted && !email">
+
+            Email is required
+          </small>
+
+        </div>
+
+        <!-- PASSWORD -->
+
+        <div class="input-group">
+
+          <label>Password</label>
+
+          <input
+            type="password"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Enter your password"
+          >
+
+          <small
+            *ngIf="submitted && !password">
+
+            Password is required
+          </small>
+
+        </div>
+
+        <!-- BUTTON -->
+
+        <button type="submit">
+
+          Login
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

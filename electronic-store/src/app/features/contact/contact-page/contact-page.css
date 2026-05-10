@@ -1,0 +1,128 @@
+.contact-page {
+
+  display: flex;
+
+  height: 100vh;
+
+  width: 100vw;
+
+  background: linear-gradient(135deg, #111827, #1e3a8a);
+}
+
+/* LEFT SIDE */
+
+.contact-left {
+
+  flex: 1;
+
+  color: white;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  padding: 80px;
+}
+
+.contact-left h1 {
+
+  font-size: 55px;
+
+  margin-bottom: 20px;
+}
+
+.contact-left p {
+
+  font-size: 18px;
+
+  opacity: 0.9;
+}
+
+.info p {
+
+  margin-top: 10px;
+
+  font-size: 16px;
+}
+
+/* RIGHT SIDE */
+
+.contact-right {
+
+  flex: 1;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+}
+
+/* CARD */
+
+.contact-card {
+
+  width: 420px;
+
+  background: white;
+
+  padding: 40px;
+
+  border-radius: 20px;
+
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+.contact-card h2 {
+
+  text-align: center;
+
+  margin-bottom: 20px;
+}
+
+.contact-card input,
+.contact-card textarea {
+
+  width: 100%;
+
+  margin-bottom: 15px;
+
+  padding: 12px;
+
+  border-radius: 10px;
+
+  border: 1px solid #ddd;
+
+  outline: none;
+}
+
+.contact-card textarea {
+
+  height: 120px;
+
+  resize: none;
+}
+
+.contact-card button {
+
+  width: 100%;
+
+  padding: 12px;
+
+  background: #2563eb;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+}
+
+.contact-card button:hover {
+
+  background: #1d4ed8;
+}
