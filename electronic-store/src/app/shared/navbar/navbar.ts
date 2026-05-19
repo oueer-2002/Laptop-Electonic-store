@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-navbar',
@@ -11,31 +12,39 @@ import { CartService } from '../../core/services/cart.service';
   templateUrl: './navbar.html',
   styleUrls: ['./navbar.css']
 })
-export class NavbarComponent
-implements OnInit {
+export class NavbarComponent implements OnInit, OnDestroy {
 
   isLoggedIn = false;
+  isAdmin = false;
+  userName = '';
+  private authSub?: Subscription;
 
   constructor(
-    public cartService: CartService,
     private authService: AuthService,
+    public cartService: CartService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
+    this.authSub = this.authService.isLoggedIn$.subscribe(status => {
+      this.isLoggedIn = status;
+      if (status) {
+        const user = this.authService.getUser();
+        this.userName = user?.firstName || user?.email || '';
+        this.isAdmin = this.authService.isAdmin();
+      } else {
+        this.userName = '';
+        this.isAdmin = false;
+      }
+    });
+  }
 
-    this.authService
-      .isLoggedIn$
-      .subscribe(status => {
-
-        this.isLoggedIn = status;
-      });
+  ngOnDestroy(): void {
+    this.authSub?.unsubscribe();
   }
 
   logout(): void {
-
     this.authService.logout();
-
-    this.router.navigate(['/login']);
+    this.router.navigate(['/']);
   }
 }

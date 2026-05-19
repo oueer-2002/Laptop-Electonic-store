@@ -16,6 +16,7 @@ export class LoginComponent {
   email = '';
   password = '';
   submitted = false;
+  pending = false;
 
    constructor(
   private authService: AuthService,
@@ -26,11 +27,12 @@ login() {
 
   this.submitted = true;
 
-  if (!this.email || !this.password) {
+  if (!this.email || !this.password || this.pending) {
 
     return;
   }
 
+  this.pending = true;
   const data = {
     email: this.email,
     password: this.password
@@ -41,18 +43,20 @@ login() {
 
       next: (res: any) => {
 
-        console.log(res);
-
-        this.authService.saveUser(res);
+        this.pending = false;
 
         this.router.navigate(['/']);
       },
 
       error: (err) => {
 
+        this.pending = false;
         console.log(err);
 
-        alert('Invalid email or password');
+        const message = err.status === 0 ? 'Server unreachable. Check your connection.'
+          : err.status === 401 ? 'Invalid email or password.'
+          : 'Login failed. Please try again.';
+        alert(message);
       }
     });
 }

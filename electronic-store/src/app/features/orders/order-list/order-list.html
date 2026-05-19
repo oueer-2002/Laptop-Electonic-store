@@ -1,13 +1,81 @@
-<h2>My Orders</h2>
+<div class="orders-page">
+  <aside class="orders-sidebar">
+    <div class="filter-card">
+      <h3 class="filter-title">My Orders</h3>
+      <div class="filter-buttons">
+        <button class="filter-btn"
+          [class.active]="activeFilter === 'ALL'"
+          (click)="setFilter('ALL')">
+          All Orders
+        </button>
+        <button class="filter-btn"
+          [class.active]="activeFilter === 'PENDING'"
+          (click)="setFilter('PENDING')">
+          Pending Orders
+        </button>
+        <button class="filter-btn"
+          [class.active]="activeFilter === 'CONFIRMED'"
+          (click)="setFilter('CONFIRMED')">
+          Confirmed Orders
+        </button>
+        <button class="filter-btn"
+          [class.active]="activeFilter === 'CANCELLED'"
+          (click)="setFilter('CANCELLED')">
+          Canceled Orders
+        </button>
+      </div>
+    </div>
+  </aside>
 
-<div *ngFor="let order of orders">
-  <p>Order #{{ order.id }}</p>
-  <p>Total: {{ order.totalAmount }}</p>
-  <p>Status: {{ order.status }}</p>
+  <main class="orders-content">
+    <div class="orders-header">
+      <h1 class="orders-title">
+        {{ activeFilter === 'ALL' ? 'All Orders' : activeFilter === 'PENDING' ? 'Pending Orders' : activeFilter === 'CONFIRMED' ? 'Confirmed Orders' : 'Canceled Orders' }}
+      </h1>
+      <span class="orders-count">{{ filteredOrders.length }} order{{ filteredOrders.length !== 1 ? 's' : '' }}</span>
+    </div>
 
-  <a [routerLink]="['/orders', order.id]">
-    View Details
-  </a>
+    <div *ngIf="orders.length === 0" class="empty-state">
+      <p>No orders yet.</p>
+      <a routerLink="/" class="shop-link">Start Shopping</a>
+    </div>
 
-  <hr>
+    <div *ngIf="showEmpty" class="empty-state">
+      <p>No {{ activeFilter.toLowerCase() }} orders found.</p>
+    </div>
+
+    <div class="orders-grid" *ngIf="filteredOrders.length > 0">
+      <div class="order-card" *ngFor="let order of filteredOrders">
+        <div class="card-top">
+          <span class="card-order-id">#{{ order.id }}</span>
+          <span class="order-status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-row">
+            <span class="card-label">Date</span>
+            <span class="card-value">{{ order.orderDate | date:'mediumDate' }}</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">Total</span>
+            <span class="card-value card-price">{{ order.totalAmount }} DH</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <a [routerLink]="['/orders', order.id]" class="card-btn primary">View Details</a>
+          <button *ngIf="order.status === 'PENDING'"
+            class="card-btn confirm"
+            (click)="confirmOrder(order.id)"
+            [disabled]="isPendingAction(order.id)">
+            {{ confirmPending.has(order.id) ? '...' : 'Confirm' }}
+          </button>
+          <button *ngIf="order.status === 'PENDING'"
+            class="card-btn cancel"
+            (click)="cancelOrder(order.id)"
+            [disabled]="isPendingAction(order.id)">
+            {{ cancelPending.has(order.id) ? '...' : 'Cancel' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
 </div>

@@ -19,6 +19,14 @@ export class ProductService {
   }
 
   createProduct(product: any) {
-    return this.http.post(this.baseUrl, product);
+    return this.http.post('http://localhost:8082/api/admin/products', product);
+  }
+
+  updateProduct(id: number, product: any) {
+    return this.http.put(`http://localhost:8082/api/admin/products/${id}`, product);
+  }
+
+  deleteProduct(id: number) {
+    return this.http.delete(`http://localhost:8082/api/admin/products/${id}`);
   }
 }

@@ -1,25 +1,62 @@
-<h2>Products : </h2>
 
-<div class="product-grid">
+<div class="shop-page">
+  <aside class="sidebar-stack">
+    <div class="sidebar-card">
+      <h2 class="sidebar-title">Categories</h2>
+      <ul class="category-list">
+        <li>
+          <button
+            class="category-btn"
+            [class.active]="selectedCategory === null"
+            (click)="filterByCategory(null)">
+            All
+          </button>
+        </li>
+        <li *ngFor="let cat of categories">
+          <button
+            class="category-btn"
+            [class.active]="selectedCategory === cat.name"
+            (click)="filterByCategory(cat.name)">
+            {{ cat.name }}
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div class="sidebar-card">
+      <h2 class="sidebar-title">Track Orders</h2>
+      <p class="sidebar-subtitle">View and manage your orders</p>
+      <a routerLink="/orders" class="sidebar-btn">My Orders</a>
+    </div>
+  </aside>
 
-  <div class="product-card" *ngFor="let product of products">
+  <main class="main-content">
+    <div class="catalog-header">
+      <h1>{{ selectedCategory || 'All Products' }}</h1>
+      <p>{{ filteredProducts.length }} product{{ filteredProducts.length !== 1 ? 's' : '' }}</p>
+    </div>
 
-    <img [src]="product.imageUrl" />
-
-    <h3>{{ product.name }}</h3>
-
-    <p>{{ product.price }} DH</p>
-
-    <button *ngIf="!isInCart(product.id)"
-            (click)="addToCart(product)">
-      Add to Cart
-    </button>
-
-    <button *ngIf="isInCart(product.id)"
-            (click)="removeFromCart(product)">
-      Remove from Cart
-    </button>
-
-  </div>
-
+    <div class="product-grid">
+      <div class="product-card" *ngFor="let product of filteredProducts">
+        <div class="product-image" (click)="showDetail(product.id)">
+          <img [src]="product.imageUrl" [alt]="product.name">
+        </div>
+        <div class="product-body">
+          <h3>{{ product.name }}</h3>
+          <p class="product-category">{{ product.categoryName }}</p>
+          <p class="product-price">{{ product.price }} DH</p>
+        </div>
+        <div class="product-actions">
+          <button class="detail-btn" (click)="showDetail(product.id)">
+            Show Detail
+          </button>
+          <button *ngIf="!isInCart(product.id)" class="cart-add-btn" (click)="addToCart(product)" [disabled]="isPending(product.id)">
+            {{ isPending(product.id) ? 'Adding...' : 'Add to Cart' }}
+          </button>
+          <button *ngIf="isInCart(product.id)" class="cart-remove-btn" (click)="removeFromCart(product)" [disabled]="isPending(product.id)">
+            {{ isPending(product.id) ? 'Removing...' : 'Remove' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
 </div>

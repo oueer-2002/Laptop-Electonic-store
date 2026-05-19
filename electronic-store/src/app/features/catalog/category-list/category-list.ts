@@ -4,6 +4,7 @@ import { CategoryService } from '../../../core/services/category.service';
 
 @Component({
   selector: 'app-category-list',
+  standalone: true,
   imports: [CommonModule],
   templateUrl: './category-list.html',
   styleUrl: './category-list.css'

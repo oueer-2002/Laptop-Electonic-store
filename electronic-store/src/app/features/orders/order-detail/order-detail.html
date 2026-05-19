@@ -1,7 +1,67 @@
-<h2>Order Details</h2>
+<div class="detail-container" *ngIf="order">
+  <a routerLink="/orders" class="back-link">← Back to Orders</a>
 
-<div *ngIf="order">
-  <p>ID: {{ order.id }}</p>
-  <p>Total: {{ order.totalAmount }}</p>
-  <p>Status: {{ order.status }}</p>
+  <div class="detail-header">
+    <h1>Order #{{ order.id }}</h1>
+    <span class="order-date">{{ order.orderDate | date:'fullDate' }}</span>
+  </div>
+
+  <div class="status-timeline" *ngIf="!isCancelled()">
+    <div class="timeline-step" [class.active]="statusStep(order.status) >= 1">
+      <div class="step-dot"></div>
+      <span class="step-label">Pending</span>
+    </div>
+    <div class="timeline-step" [class.active]="statusStep(order.status) >= 2">
+      <div class="step-dot"></div>
+      <span class="step-label">Confirmed</span>
+    </div>
+    <div class="timeline-step" [class.active]="statusStep(order.status) >= 3">
+      <div class="step-dot"></div>
+      <span class="step-label">Processing</span>
+    </div>
+    <div class="timeline-step" [class.active]="statusStep(order.status) >= 4">
+      <div class="step-dot"></div>
+      <span class="step-label">Shipped</span>
+    </div>
+    <div class="timeline-step" [class.active]="statusStep(order.status) >= 5">
+      <div class="step-dot"></div>
+      <span class="step-label">Delivered</span>
+    </div>
+  </div>
+  <div class="status-cancelled-banner" *ngIf="isCancelled()">
+    This order has been cancelled.
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-card">
+      <h3>Order Summary</h3>
+      <div class="detail-row">
+        <span>Status</span>
+        <span class="order-status" [ngClass]="statusClass(order.status)">{{ order.status }}</span>
+      </div>
+      <div class="detail-row">
+        <span>Total</span>
+        <span class="total-price">{{ order.totalAmount }} DH</span>
+      </div>
+      <div class="detail-row">
+        <span>Payment</span>
+        <span>{{ order.paymentMethod || 'CASH' }}</span>
+      </div>
+      <div class="detail-row">
+        <span>Date</span>
+        <span>{{ order.orderDate | date:'medium' }}</span>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <h3>Items ({{ order.items?.length || 0 }})</h3>
+      <div class="order-item" *ngFor="let item of order.items">
+        <div class="item-info">
+          <span class="item-product">Product #{{ item.productId }}</span>
+          <span class="item-qty">Qty: {{ item.quantity }}</span>
+        </div>
+        <span class="item-price">{{ item.unitPrice }} DH</span>
+      </div>
+    </div>
+  </div>
 </div>

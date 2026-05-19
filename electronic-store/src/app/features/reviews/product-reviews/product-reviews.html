@@ -1,7 +1,7 @@
 <h2>Product Reviews</h2>
 
 <div *ngFor="let r of reviews">
-  <p><b>{{ r.userName }}</b></p>
+  <p><b>{{ r.authorName }}</b></p>
   <p>Rating: {{ r.rating }}</p>
   <p>{{ r.comment }}</p>
 </div>
@@ -10,6 +10,7 @@
 
 <h3>Add Review</h3>
 
+<input [(ngModel)]="newReview.authorName" placeholder="Your name">
 <input [(ngModel)]="newReview.comment" placeholder="Comment">
 <input type="number" [(ngModel)]="newReview.rating" placeholder="Rating (1-5)">
 

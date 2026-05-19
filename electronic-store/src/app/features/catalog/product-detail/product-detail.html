@@ -1,11 +1,54 @@
-<div *ngIf="product">
+<div class="detail-page" *ngIf="product">
 
-  <h2>{{ product.name }}</h2>
+  <div class="detail-main">
+    <div class="detail-image">
+      <img [src]="product.imageUrl" [alt]="product.name">
+    </div>
 
-  <img [src]="product.imageUrl" width="200">
+    <div class="detail-info">
+      <h1>{{ product.name }}</h1>
+      <p class="detail-category" *ngIf="product.categoryName">{{ product.categoryName }}</p>
+      <p class="detail-price">{{ product.price }} DH</p>
+      <p class="detail-desc">{{ product.description }}</p>
 
-  <p>{{ product.description }}</p>
+      <div class="detail-actions">
+        <div class="qty-selector">
+          <button (click)="quantity = quantity > 1 ? quantity - 1 : 1" [disabled]="cartActionPending">-</button>
+          <span>{{ quantity }}</span>
+          <button (click)="quantity = quantity + 1" [disabled]="cartActionPending">+</button>
+        </div>
+        <button class="cart-btn" [class.add]="!isInCart()" [class.remove]="isInCart()" (click)="toggleCart()" [disabled]="cartActionPending">
+          {{ cartActionPending ? (isInCart() ? 'Removing...' : 'Adding...') : (isInCart() ? 'Remove from Cart' : 'Add to Cart') }}
+        </button>
+      </div>
+    </div>
+  </div>
 
-  <p>Price: {{ product.price }}</p>
+  <div class="detail-reviews">
+    <h2>Reviews</h2>
+
+    <div *ngIf="reviews.length === 0" class="no-reviews">No reviews yet.</div>
+
+    <div class="review-card" *ngFor="let r of reviews">
+      <div class="review-header">
+        <strong>{{ r.authorName }}</strong>
+        <span class="review-rating">{{ r.rating }}/5</span>
+        <span class="review-date" *ngIf="r.createdAt">{{ r.createdAt | date }}</span>
+      </div>
+      <p class="review-comment">{{ r.comment }}</p>
+    </div>
+
+    <div class="add-review">
+      <h3>Add a Review</h3>
+      <div class="review-form">
+        <textarea [(ngModel)]="newReview.comment" (input)="reviewError=''" placeholder="Your review" rows="3"></textarea>
+        <span class="review-error" *ngIf="reviewError">{{ reviewError }}</span>
+        <div class="review-form-bottom">
+          <input type="number" [(ngModel)]="newReview.rating" placeholder="Rating (1-5)" min="1" max="5">
+          <button (click)="submitReview()" [disabled]="!isReviewValid || reviewPending">{{ reviewPending ? 'Submitting...' : 'Submit' }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
 </div>

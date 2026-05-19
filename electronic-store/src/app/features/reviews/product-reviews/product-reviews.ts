@@ -17,7 +17,7 @@ export class ProductReviewsComponent implements OnInit {
 
   newReview = {
     productId: 0,
-    userName: 'Test User',
+    authorName: '',
     comment: '',
     rating: 5
   };
@@ -45,6 +45,7 @@ export class ProductReviewsComponent implements OnInit {
     this.reviewService.createReview(this.newReview).subscribe({
       next: () => {
         this.loadReviews();
+        this.newReview.authorName = '';
         this.newReview.comment = '';
         this.newReview.rating = 5;
       },

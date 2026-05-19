@@ -1,44 +1,26 @@
 <nav class="navbar">
-
-  <div class="logo">
-    E-Store
-  </div>
+  <a routerLink="/" class="logo">E-Store</a>
 
   <div class="nav-links">
-
-    <a routerLink="/">
-      Home
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+    <a routerLink="/cart" routerLinkActive="active" class="cart-link">
+      Cart
+      <span class="cart-badge" *ngIf="cartService.cartCount > 0">{{ cartService.cartCount }}</span>
     </a>
 
-    <a
-      *ngIf="!isLoggedIn"
-      routerLink="/register">
+    <a routerLink="/contact" routerLinkActive="active">Contact Us</a>
 
-      Register
-    </a>
-
-    <a routerLink="/contact">
-      Contact Us
-    </a>
-
-    <a
-      *ngIf="!isLoggedIn"
-      routerLink="/login">
-
-      Login
-    </a>
-
-    <a routerLink="/cart">
-  Cart ({{ cartService.cartCount }})
-</a>
-
-    <button
-      *ngIf="isLoggedIn"
-      (click)="logout()">
-
-      Logout
-    </button>
-
+    <div class="nav-right">
+      <a *ngIf="isAdmin" routerLink="/admin/dashboard" routerLinkActive="active" class="admin-link">
+        ⚙ Admin Panel
+      </a>
+      <a *ngIf="!isLoggedIn" routerLink="/login" routerLinkActive="active">Login</a>
+      <a *ngIf="!isLoggedIn" routerLink="/register" routerLinkActive="active">Register</a>
+      <div class="user-menu" *ngIf="isLoggedIn">
+        <span *ngIf="isAdmin" class="admin-badge">ADMIN</span>
+        <span class="user-name">{{ userName }}</span>
+        <button class="logout-btn" (click)="logout()">Logout</button>
+      </div>
+    </div>
   </div>
-
 </nav>

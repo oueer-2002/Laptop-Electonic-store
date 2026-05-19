@@ -1,96 +1,147 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule, Router } from '@angular/router';
 import { ProductService } from '../../../core/services/product.service';
 import { CartService } from '../../../core/services/cart.service';
-import { Router } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { CategoryService } from '../../../core/services/category.service';
+import { finalize, concatMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './product-list.html',
   styleUrls: ['./product-list.css']
 })
 export class ProductListComponent implements OnInit {
 
   products: any[] = [];
-  cartItems: number[] = [];
-  loading = true;
+  filteredProducts: any[] = [];
+  categories: any[] = [];
+  selectedCategory: string | null = null;
+  private cartItemMap = new Map<number, number>();
+  pendingProductIds = new Set<number>();
 
   constructor(
     private productService: ProductService,
-    private cartService: CartService
+    private cartService: CartService,
+    private authService: AuthService,
+    private categoryService: CategoryService,
+    private router: Router
   ) {}
 
-ngOnInit(): void {
-
-  this.loadProducts();
-
-  this.cartService.getCart(1).subscribe({
-    next: (data: any) => {
-      this.cartService.cartCount = data?.items?.length || 0;
+  ngOnInit(): void {
+    this.loadProducts();
+    this.loadCategories();
+    if (this.authService.hasUser()) {
+      this.loadCart();
     }
-  });
-}
+  }
 
-  // ---------------- PRODUCTS ----------------
-
-loadProducts(): void {
-
-  this.productService.getAllProducts().subscribe({
-    next: (data: any) => {
-      console.log(data);
-      this.products = Array.isArray(data) ? data : [];
-    },
-    error: (err) => {
-      console.log(err);
-      this.products = [];
-    }
-  });
-}
-
-  // ---------------- CART ----------------
-
-  loadCart(): void {
-    this.cartService.getCart(1).subscribe({
+  loadProducts(): void {
+    this.productService.getAllProducts().subscribe({
       next: (data: any) => {
-        const items = data?.items || data?.cartItems || [];
-        this.cartItems = items.map((i: any) => i.productId);
+        this.products = Array.isArray(data) ? data : [];
+        this.filteredProducts = [...this.products];
+      },
+      error: (err) => {
+        console.log(err);
+        this.products = [];
+        this.filteredProducts = [];
+      }
+    });
+  }
+
+  loadCategories(): void {
+    this.categoryService.getAllCategories().subscribe({
+      next: (data: any) => {
+        this.categories = Array.isArray(data) ? data : [];
       },
       error: (err) => console.log(err)
     });
   }
 
-addToCart(product: any) {
+  loadCart(): void {
+    this.cartService.getCart().subscribe({
+      next: (data: any) => {
+        const items = data?.items || data?.cartItems || [];
+        this.cartItemMap.clear();
+        items.forEach((i: any) => this.cartItemMap.set(i.productId, i.id));
+        this.cartService.cartCount = items.length;
+      },
+      error: (err) => console.log(err)
+    });
+  }
 
-  const params = {
-    userId: 1,
-    productId: product.id,
-    quantity: 1
-  };
+  filterByCategory(categoryName: string | null): void {
+    this.selectedCategory = categoryName;
+    if (!categoryName) {
+      this.filteredProducts = [...this.products];
+    } else {
+      this.filteredProducts = this.products.filter(p => p.categoryName === categoryName);
+    }
+  }
 
-  this.cartService.addToCart(params).subscribe({
-    next: () => {
-  this.cartItems.push(product.id);
-   this.cartService.cartCount++;
+  addToCart(product: any): void {
+    if (!this.authService.hasUser()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    if (this.pendingProductIds.has(product.id)) return;
+    this.pendingProductIds.add(product.id);
+    this.cartService.addToCart(product.id, 1).pipe(
+      concatMap(() => this.cartService.getCart()),
+      finalize(() => {
+        this.pendingProductIds.delete(product.id);
+      })
+    ).subscribe({
+      next: (data: any) => {
+        const items = data?.items || data?.cartItems || [];
+        this.cartItemMap.clear();
+        items.forEach((i: any) => this.cartItemMap.set(i.productId, i.id));
+        this.cartService.cartCount = items.length;
+      },
+      error: (err) => {
+        console.error('Add to cart failed:', err);
+        alert('Failed to add item to cart. Please try again.');
+      }
+    });
+  }
 
-    },
-    error: (err) => console.log(err)
-  });
-}
-
-  removeFromCart(product: any) {
-
-    this.cartService.removeItem(product.id).subscribe({
-      next: () => {
-        this.cartItems = this.cartItems.filter(id => id !== product.id);
-        this.cartService.cartCount--;
+  removeFromCart(product: any): void {
+    if (this.pendingProductIds.has(product.id)) return;
+    this.pendingProductIds.add(product.id);
+    const cartItemId = this.cartItemMap.get(product.id);
+    if (!cartItemId) {
+      this.pendingProductIds.delete(product.id);
+      return;
+    }
+    this.cartService.removeItem(cartItemId).pipe(
+      concatMap(() => this.cartService.getCart()),
+      finalize(() => {
+        this.pendingProductIds.delete(product.id);
+      })
+    ).subscribe({
+      next: (data: any) => {
+        const items = data?.items || data?.cartItems || [];
+        this.cartItemMap.clear();
+        items.forEach((i: any) => this.cartItemMap.set(i.productId, i.id));
+        this.cartService.cartCount = items.length;
       },
       error: (err) => console.log(err)
     });
   }
 
   isInCart(productId: number): boolean {
-    return this.cartItems.includes(productId);
+    return this.cartItemMap.has(productId);
+  }
+
+  isPending(productId: number): boolean {
+    return this.pendingProductIds.has(productId);
+  }
+
+  showDetail(productId: number): void {
+    this.router.navigate(['/products', productId]);
   }
 }

@@ -1,0 +1,49 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>Admin Dashboard</h1>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading...</div>
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="stats-grid" *ngIf="!loading && !error">
+    <div class="stat-card" routerLink="/admin/products">
+      <div class="stat-icon products-icon">📦</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.products }}</span>
+        <span class="stat-label">Products</span>
+      </div>
+    </div>
+    <div class="stat-card" routerLink="/admin/categories">
+      <div class="stat-icon categories-icon">📁</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.categories }}</span>
+        <span class="stat-label">Categories</span>
+      </div>
+    </div>
+    <div class="stat-card" routerLink="/admin/orders">
+      <div class="stat-icon orders-icon">📋</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.orders }}</span>
+        <span class="stat-label">Orders</span>
+      </div>
+    </div>
+    <div class="stat-card" routerLink="/admin/inventory">
+      <div class="stat-icon inventory-icon">⚠️</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.lowStock }}</span>
+        <span class="stat-label">Low Stock Items</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-links" *ngIf="!loading">
+    <h2>Quick Actions</h2>
+    <div class="links-grid">
+      <a routerLink="/admin/products" class="quick-link">Manage Products</a>
+      <a routerLink="/admin/categories" class="quick-link">Manage Categories</a>
+      <a routerLink="/admin/inventory" class="quick-link">Manage Inventory</a>
+      <a routerLink="/admin/orders" class="quick-link">View Orders</a>
+    </div>
+  </div>
+</div>

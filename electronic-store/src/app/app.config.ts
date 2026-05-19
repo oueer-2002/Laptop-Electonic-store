@@ -2,7 +2,10 @@ import { ApplicationConfig } from '@angular/core';
 
 import { provideRouter, withRouterConfig } from '@angular/router';
 
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+
+import { appTickInterceptor } from './core/interceptors/app-tick.interceptor';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
 
 import { routes } from './app.routes';
 
@@ -18,7 +21,9 @@ export const appConfig: ApplicationConfig = {
       })
     ),
 
-    provideHttpClient()
+    provideHttpClient(
+      withInterceptors([authInterceptor, appTickInterceptor])
+    )
 
   ]
 };

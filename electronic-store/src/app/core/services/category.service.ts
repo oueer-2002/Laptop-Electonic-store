@@ -15,6 +15,14 @@ export class CategoryService {
   }
 
   createCategory(category: any) {
-    return this.http.post(this.baseUrl, category);
+    return this.http.post('http://localhost:8082/api/admin/categories', category);
+  }
+
+  updateCategory(id: number, category: any) {
+    return this.http.put(`http://localhost:8082/api/admin/categories/${id}`, category);
+  }
+
+  deleteCategory(id: number) {
+    return this.http.delete(`http://localhost:8082/api/admin/categories/${id}`);
   }
 }

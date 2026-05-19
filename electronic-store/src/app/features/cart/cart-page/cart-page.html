@@ -1,18 +1,18 @@
 <div class="cart-container">
 
-  <h1 class="cart-title">Your Cart: </h1>
+  <h1 class="cart-title">Your Cart</h1>
 
   <div *ngIf="items.length === 0" class="empty-cart">
     Your cart is empty
   </div>
 
-  <div *ngFor="let item of items" class="cart-item">
+  <div *ngFor="let item of items" class="cart-item" [class.pending]="isPending(item.id)">
 
     <div class="cart-left">
 
-<img [src]="item.imageUrl" class="cart-image">
+      <img [src]="item.imageUrl" class="cart-image">
       <div class="cart-info">
-        <h3>{{ item.product?.name }}</h3>
+        <h3>{{ item.productName }}</h3>
         <p>{{ item.unitPrice }} DH</p>
       </div>
 
@@ -20,18 +20,18 @@
 
     <div class="quantity-controls">
 
-      <button (click)="decrease(item)">-</button>
+      <button (click)="decrease(item)" [disabled]="isPending(item.id)">-</button>
 
       <span class="quantity-number">
         {{ item.quantity }}
       </span>
 
-      <button (click)="increase(item)">+</button>
+      <button (click)="increase(item)" [disabled]="isPending(item.id)">+</button>
 
     </div>
 
-    <button class="remove-btn" (click)="remove(item)">
-      Remove
+    <button class="remove-btn" (click)="remove(item)" [disabled]="isPending(item.id)">
+      {{ isPending(item.id) ? 'Removing...' : 'Remove' }}
     </button>
 
   </div>
@@ -42,14 +42,29 @@
       Total: {{ total }} DH
     </div>
 
+    <div class="payment-section">
+      <label class="payment-label">Payment Method:</label>
+      <div class="payment-options">
+        <label class="payment-option" [class.selected]="paymentMethod === 'CASH'">
+          <input type="radio" name="payment" value="CASH" [(ngModel)]="paymentMethod"> Card
+        </label>
+        <label class="payment-option" [class.selected]="paymentMethod === 'CARD'">
+          <input type="radio" name="payment" value="CARD" [(ngModel)]="paymentMethod"> Venmo
+        </label>
+        <label class="payment-option" [class.selected]="paymentMethod === 'PAYPAL'">
+          <input type="radio" name="payment" value="PAYPAL" [(ngModel)]="paymentMethod"> PayPal
+        </label>
+      </div>
+    </div>
+
     <div class="cart-actions">
 
-      <button class="clear-btn" (click)="clearCart()">
-        Clear Cart
+      <button class="clear-btn" (click)="clearCart()" [disabled]="globalPending">
+        {{ globalPending ? 'Clearing...' : 'Clear Cart' }}
       </button>
 
-      <button class="checkout-btn" (click)="checkout()">
-        Checkout
+      <button class="checkout-btn" (click)="checkout()" [disabled]="globalPending">
+        {{ globalPending ? 'Processing...' : 'Checkout' }}
       </button>
 
     </div>

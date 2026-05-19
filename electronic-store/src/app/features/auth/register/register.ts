@@ -18,6 +18,7 @@ export class RegisterComponent {
   email = '';
   password = '';
   submitted = false;
+  pending = false;
 
   constructor(
   private authService: AuthService,
@@ -28,8 +29,9 @@ export class RegisterComponent {
 
   this.submitted = true;
 
-  if (!this.firstName || !this.lastName || !this.email || !this.password) { return; }
+  if (!this.firstName || !this.lastName || !this.email || !this.password || this.pending) { return; }
 
+  this.pending = true;
   const data = {
     firstName: this.firstName,
     lastName: this.lastName,
@@ -42,6 +44,7 @@ export class RegisterComponent {
 
       next: (res) => {
 
+        this.pending = false;
         console.log(res);
 
         alert('Account created successfully');
@@ -51,9 +54,13 @@ export class RegisterComponent {
 
       error: (err) => {
 
+        this.pending = false;
         console.log(err);
 
-        alert('Registration failed');
+        const message = err.status === 0 ? 'Server unreachable. Check your connection.'
+          : err.status === 409 ? 'Email already in use.'
+          : 'Registration failed. Please try again.';
+        alert(message);
       }
     });
 }

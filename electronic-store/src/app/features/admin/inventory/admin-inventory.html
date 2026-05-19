@@ -1,0 +1,59 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>Inventory Management</h1>
+  </div>
+
+  <div class="alert success" *ngIf="success">{{ success }}</div>
+  <div class="alert error" *ngIf="error">{{ error }}</div>
+
+  <div class="loading" *ngIf="loading">Loading...</div>
+
+  <div class="warning-card" *ngIf="!loading && getLowStockProducts().length > 0">
+    <h3>⚠️ Low Stock Warning</h3>
+    <p>The following products have less than 5 units in stock:</p>
+    <ul>
+      <li *ngFor="let p of getLowStockProducts()">
+        {{ p.name }} - <strong>{{ p.stockQuantity }}</strong> units remaining
+      </li>
+    </ul>
+  </div>
+
+  <div class="table-container" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Current Stock</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of products" [class.low-stock]="p.stockQuantity < 5">
+          <td>{{ p.id }}</td>
+          <td>{{ p.name }}</td>
+          <td>
+            <span *ngIf="editProductId !== p.id">{{ p.stockQuantity }}</span>
+            <input *ngIf="editProductId === p.id" type="number" [(ngModel)]="editQuantity" min="0" class="inline-input" />
+          </td>
+          <td>
+            <span class="status-badge" [class.ok]="p.stockQuantity >= 5" [class.low]="p.stockQuantity < 5 && p.stockQuantity > 0" [class.out]="p.stockQuantity === 0">
+              {{ p.stockQuantity >= 5 ? 'In Stock' : p.stockQuantity > 0 ? 'Low Stock' : 'Out of Stock' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button *ngIf="editProductId !== p.id" class="btn btn-sm btn-edit" (click)="startEdit(p)">Edit</button>
+            <ng-container *ngIf="editProductId === p.id">
+              <button class="btn btn-sm btn-primary" (click)="saveStock(p.id)">Save</button>
+              <button class="btn btn-sm btn-secondary" (click)="cancelEdit()">Cancel</button>
+            </ng-container>
+          </td>
+        </tr>
+        <tr *ngIf="products.length === 0">
+          <td colspan="5" class="empty">No products found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

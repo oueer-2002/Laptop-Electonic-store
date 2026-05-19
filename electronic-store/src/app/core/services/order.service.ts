@@ -10,19 +10,27 @@ export class OrderService {
 
   constructor(private http: HttpClient) {}
 
-  createOrder(userId: number) {
-    return this.http.post(`${this.baseUrl}/create/${userId}`, {});
+  createOrder(paymentMethod: string = 'CASH') {
+    return this.http.post(`${this.baseUrl}/create`, { paymentMethod });
+  }
+
+  getMyOrders() {
+    return this.http.get(`${this.baseUrl}/mine`);
   }
 
   getOrderById(id: number) {
     return this.http.get(`${this.baseUrl}/${id}`);
   }
 
-  getOrdersByUser(userId: number) {
-    return this.http.get(`${this.baseUrl}/user/${userId}`);
-  }
-
   getOrdersByStatus(status: string) {
     return this.http.get(`${this.baseUrl}/status/${status}`);
+  }
+
+  confirmOrder(orderId: number) {
+    return this.http.put(`${this.baseUrl}/${orderId}/confirm`, {});
+  }
+
+  cancelOrder(orderId: number) {
+    return this.http.put(`${this.baseUrl}/${orderId}/cancel`, {});
   }
 }
